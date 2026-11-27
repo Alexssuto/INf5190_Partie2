@@ -1,0 +1,61 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.entete {
+  background-color: lightgray;
+  text-align: center;
+  padding: 20px;
+}
+
+.entete h1 {
+  font-size: 36px;
+  margin: 0;
+}
+
+.contenu {
+  display: flex;
+  min-height: 500px;
+}
+
+.liste-prix {
+  background-color: lightblue;
+  width: 30%;
+  padding: 20px;
+}
+
+.droite {
+  width: 70%;
+}
+
+.pizza {
+  background-color: mistyrose;
+  padding: 20px;
+}
+
+.commandes {
+  background-color: lightgreen;
+  padding: 20px;
+  min-height: 200px;
+}
+
+.garnitures {
+  display: flex;
+  gap: 40px;
+}
+
+.garnitures div {
+  display: flex;
+  flex-direction: column;
+}
+
+.formats {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 15px;
+}
+
+.commandes button {
+  margin-left: 10px;
+}
