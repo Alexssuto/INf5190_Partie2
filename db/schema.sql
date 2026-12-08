@@ -9,6 +9,7 @@ DROP TABLE IF EXISTS commandes;
 DROP TABLE IF EXISTS garnitures;
 DROP TABLE IF EXISTS formats;
 DROP TABLE IF EXISTS administrateurs;
+DROP TABLE IF EXISTS session;
 
 -- ---------------------------------------------------------------------
 -- Formats de pizza (Petite, Moyenne, Grande)
@@ -63,6 +64,17 @@ CREATE TABLE administrateurs (
     nom_utilisateur    VARCHAR(50)  NOT NULL UNIQUE,
     mot_de_passe_hash  VARCHAR(100) NOT NULL
 );
+
+-- ---------------------------------------------------------------------
+-- Sessions de connexion (express-session + connect-pg-simple).
+-- Le serveur la crée aussi automatiquement si elle manque.
+-- ---------------------------------------------------------------------
+CREATE TABLE session (
+    sid     VARCHAR      NOT NULL PRIMARY KEY,
+    sess    JSON         NOT NULL,
+    expire  TIMESTAMP(6) NOT NULL
+);
+CREATE INDEX "IDX_session_expire" ON session (expire);
 
 -- =====================================================================
 -- Données initiales (reprises du frontend du TP1)

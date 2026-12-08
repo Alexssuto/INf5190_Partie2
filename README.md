@@ -6,7 +6,7 @@ Application monopage (SPA) de commande de pizzas.
 - **Backend** : Node.js + Express 5 (`server.js`, `routes/`)
 - **Base de données** : PostgreSQL (`db/`)
 
-> Les sections Authentification, Tests et Déploiement seront complétées par l'équipe.
+> Les sections Tests et Déploiement seront complétées par l'équipe.
 
 ---
 
@@ -14,19 +14,29 @@ Application monopage (SPA) de commande de pizzas.
 
 ```
 .
-├── server.js              Point d'entrée Express : "/" (SPA) + "/api/..."
+├── server.js              Démarre le serveur (app.listen)
+├── app.js                 App Express : "/" (SPA) + "/api/..." (exportée pour les tests)
 ├── package.json           Dépendances et scripts du backend
 ├── .env.example           Modèle des variables d'environnement (copier en .env)
 ├── db/
 │   ├── schema.sql         Création des tables + données initiales
 │   ├── init.js            Exécute schema.sql (npm run db:init)
+│   ├── creer-admin.js     Crée un compte admin, mot de passe haché bcrypt (npm run admin:create)
 │   └── pool.js            Connexion partagée à PostgreSQL
 ├── routes/
 │   ├── formats.js         /api/formats
 │   ├── garnitures.js      /api/garnitures/viandes et /api/garnitures/legumes
-│   └── commandes.js       /api/commandes
+│   ├── commandes.js       /api/commandes
+│   ├── auth.js            /api/login, /api/logout          (section 4)
+│   └── gestion.js         /api/gestion                     (section 5)
+├── models/
+│   ├── garnitures.js      Validation + requêtes SQL des garnitures (partagé API / gestion)
+│   └── administrateurs.js Vérification bcrypt des identifiants, création d'admin
 ├── middleware/
-│   └── auth.js            exigerAdmin : protège POST/DELETE des garnitures (à compléter)
+│   ├── auth.js            exigerAdmin (API -> 401) et exigerConnexion (pages -> /api/login)
+│   └── session.js         Configuration express-session (sessions stockées dans PostgreSQL)
+├── views/                 Pages HTML serveur de /api/login et /api/gestion
+├── public/admin.css       Style de ces pages (servi sous /api/static/)
 └── frontend/              SPA React (TP1)
 ```
 
@@ -46,6 +56,9 @@ cp .env.example .env        # puis modifier DATABASE_URL dans .env
 # 3. Créer la base (une seule fois), puis les tables + données initiales
 createdb pizzeria           # ou via pgAdmin
 npm run db:init
+
+# 3b. Créer un compte administrateur (pour /api/login)
+npm run admin:create -- admin unMotDePasseSolide
 
 # 4. Compiler le frontend (génère frontend/dist, servi par Express sur "/")
 npm run build
@@ -69,6 +82,8 @@ docker run -d --name pizzeria-pg -e POSTGRES_PASSWORD=motdepasse -e POSTGRES_DB=
 | `PORT`         | Port du serveur Express                                  | `3000`                                               |
 | `DATABASE_URL` | Chaîne de connexion PostgreSQL                           | `postgresql://postgres:motdepasse@localhost:5432/pizzeria` |
 | `DB_SSL`       | `true` si l'hébergeur exige SSL (production)             | `false`                                              |
+| `SESSION_SECRET` | Secret qui signe le cookie de session (**obligatoire en production**) | chaîne aléatoire de 64 caractères |
+| `NODE_ENV`     | `production` sur l'hébergeur (cookie HTTPS seulement), `test` pour les tests (sessions en mémoire) | `development` |
 
 ---
 
@@ -83,6 +98,7 @@ Le script [`db/schema.sql`](db/schema.sql) crée les tables et insère les donn�
 | `commandes`        | Une ligne par commande : date, format, viande, total                          |
 | `commande_legumes` | Les légumes d'une commande (une commande → plusieurs légumes)                 |
 | `administrateurs`  | Comptes admin : `nom_utilisateur` + `mot_de_passe_hash` (bcrypt)               |
+| `session`          | Sessions de connexion (gérée par `connect-pg-simple`)                          |
 
 **Choix de conception** : une commande enregistre les *noms* du format, de la viande et des légumes au moment où elle est passée. Ainsi, supprimer une garniture plus tard ne modifie pas l'historique des commandes.
 
@@ -109,7 +125,7 @@ Toutes les réponses sont en JSON. En cas d'erreur, le corps est `{ "message": "
 | DELETE  | `/api/garnitures/{categorie}/{id}` | –                                    | `204` – supprimée · `400` id invalide · `404` introuvable        |
 
 - `prix` est facultatif : 3 $ par défaut pour une viande, 1 $ pour un légume.
-- POST et DELETE passent par le middleware `exigerAdmin` (protégés une fois l'authentification en place).
+- POST et DELETE sont **protégés** par `exigerAdmin` : sans session admin, la réponse est `401 { "message": "Authentification requise (POST /api/login)" }`. Voir [Authentification](#authentification-et-administration-sections-4-et-5) pour les appeler depuis Postman.
 
 ### Commandes
 
@@ -149,4 +165,63 @@ const reponse = await fetch('/api/commandes', {
   body: JSON.stringify({ formatId: 2, viandeId: 1, legumeIds: [5, 7] }),
 });
 const commande = await reponse.json();
+```
+
+---
+
+## Authentification et administration (sections 4 et 5)
+
+L'authentification utilise une **session côté serveur** (`express-session`) : le navigateur ne reçoit qu'un cookie `pizzeria.sid` (httpOnly, SameSite=Lax, HTTPS en production). Les données de session sont stockées dans la table `session` de PostgreSQL.
+
+| Méthode | URL            | Comportement                                                                                       |
+| ------- | -------------- | -------------------------------------------------------------------------------------------------- |
+| GET     | `/api/login`   | Page HTML avec le formulaire (`nom_utilisateur`, `mot_de_passe`). Déjà connecté → redirige vers `/api/gestion`. |
+| POST    | `/api/login`   | Identifiants valides → `303` vers `/api/gestion`. Invalides → `401`, même page avec un message d'erreur. Champ vide → `400`. |
+| POST    | `/api/logout`  | Termine la session → `303` vers `/api/login`.                                                       |
+| GET     | `/api/gestion` | Formulaire d'ajout d'un légume + liste des légumes. **Non connecté → `303` vers `/api/login`.**      |
+| POST    | `/api/gestion` | Ajoute le légume (`nom`, `prix`) puis `303` vers `/api/gestion` avec un message de succès. Erreur → `400`/`409` avec message. **Non connecté → `303` vers `/api/login`.** |
+
+`POST /api/login` accepte un formulaire HTML (`application/x-www-form-urlencoded`) **ou** du JSON (`{ "nom_utilisateur": "...", "mot_de_passe": "..." }`).
+
+### Créer un administrateur
+
+```bash
+npm run admin:create -- <nom_utilisateur> <mot_de_passe>   # 8 caractères minimum
+# ou (hébergeur) : ADMIN_USER=admin ADMIN_PASSWORD=... npm run admin:create
+```
+
+Si le compte existe déjà, son mot de passe est remplacé. Le mot de passe est haché avec bcrypt (`bcryptjs`, coût 10).
+
+### Appeler les routes protégées depuis Postman (section 2.7)
+
+1. `POST http://localhost:3000/api/login` avec Body → `x-www-form-urlencoded` (`nom_utilisateur`, `mot_de_passe`).
+   Postman suit la redirection et **garde automatiquement le cookie** `pizzeria.sid`.
+2. Les requêtes `POST /api/garnitures/...` et `DELETE /api/garnitures/...` suivantes fonctionnent (sans le login : `401`).
+
+### Protéger une nouvelle route
+
+```js
+import { exigerAdmin, exigerConnexion } from '../middleware/auth.js';
+
+router.post('/', exigerAdmin, ...);      // API JSON : 401 si non connecté
+router.get('/page', exigerConnexion, ...); // page HTML : redirection vers /api/login
+```
+
+L'admin connecté est disponible dans `req.session.admin` (`{ id, nomUtilisateur }`).
+
+### Pour les tests (section 6)
+
+`app.js` exporte l'application sans démarrer le serveur. Avec `NODE_ENV=test`, les sessions sont gardées en mémoire. Exemple avec `supertest` :
+
+```js
+import request from 'supertest';
+import app from '../app.js';
+import { creerOuMettreAJourAdmin } from '../models/administrateurs.js';
+
+await creerOuMettreAJourAdmin('admin-test', 'motdepasse123');
+const agent = request.agent(app); // garde le cookie entre les requêtes
+await agent.post('/api/login').type('form')
+    .send({ nom_utilisateur: 'admin-test', mot_de_passe: 'motdepasse123' })
+    .expect(303).expect('Location', '/api/gestion');
+await agent.get('/api/gestion').expect(200);
 ```
