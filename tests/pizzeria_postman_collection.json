@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "INF5190 - Pizzeria API & Auth Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "admin_user", "value": "admin" },
+    { "key": "admin_password", "value": "unMotDePasseSolide" },
+    { "key": "created_viande_id", "value": "" },
+    { "key": "created_legume_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Sans authentification - Accès refusés",
+      "item": [
+        {
+          "name": "GET /api/gestion sans auth (redirige vers /api/login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Redirigé vers la page de connexion', function () {",
+                  "    pm.expect(pm.response.text()).to.include('Connexion administrateur');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/gestion"
+          }
+        },
+        {
+          "name": "POST /api/garnitures/viandes sans auth -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nom\": \"Bacon\", \"prix\": 3}" },
+            "url": "{{baseUrl}}/api/garnitures/viandes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Authentification (/api/login)",
+      "item": [
+        {
+          "name": "POST /api/login identifiants invalides -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut 401 avec message erreur', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.expect(pm.response.text()).to.include('incorrect');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "nom_utilisateur", "value": "{{admin_user}}" },
+                { "key": "mot_de_passe", "value": "mauvais_mot_de_passe" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "POST /api/login identifiants valides -> /api/gestion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Connexion réussie et accès à /api/gestion', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.text()).to.include('Gestion des garnitures');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "nom_utilisateur", "value": "{{admin_user}}" },
+                { "key": "mot_de_passe", "value": "{{admin_password}}" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. APIs REST (Garnitures & Commandes)",
+      "item": [
+        {
+          "name": "GET /api/garnitures/viandes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut 200 et tableau retourné', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/garnitures/viandes"
+          }
+        },
+        {
+          "name": "POST /api/garnitures/viandes (authentifié) -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Viande ajoutée (201)', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('created_viande_id', data.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nom\": \"Jambon\", \"prix\": 3}" },
+            "url": "{{baseUrl}}/api/garnitures/viandes"
+          }
+        },
+        {
+          "name": "DELETE /api/garnitures/viandes/:id -> 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Viande supprimée (204)', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/garnitures/viandes/{{created_viande_id}}"
+          }
+        },
+        {
+          "name": "POST /api/garnitures/legumes (authentifié) -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Légume ajouté (201)', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('created_legume_id', data.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nom\": \"Tomate\", \"prix\": 1}" },
+            "url": "{{baseUrl}}/api/garnitures/legumes"
+          }
+        },
+        {
+          "name": "DELETE /api/garnitures/legumes/:id -> 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Légume supprimé (204)', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/garnitures/legumes/{{created_legume_id}}"
+          }
+        },
+        {
+          "name": "POST /api/commandes -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Commande créée (201)', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.expect(pm.response.json().total).to.equal(17);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"formatId\": 2, \"viandeId\": 1, \"legumeIds\": [5, 7]}" },
+            "url": "{{baseUrl}}/api/commandes"
+          }
+        },
+        {
+          "name": "GET /api/commandes -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Liste des commandes retournée (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/commandes"
+          }
+        }
+      ]
+    }
+  ]
+}
