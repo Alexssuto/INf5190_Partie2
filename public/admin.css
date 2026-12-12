@@ -1,0 +1,162 @@
+/* Styles des pages serveur /api/login et /api/gestion */
+
+:root {
+    --couleur-principale: #c0392b;
+    --couleur-principale-foncee: #962d22;
+    --couleur-texte: #222;
+    --couleur-fond: #f6f1eb;
+    --couleur-bordure: #ddd;
+    --rayon: 8px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 3rem 1rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--couleur-texte);
+    background: var(--couleur-fond);
+}
+
+.carte {
+    width: 100%;
+    max-width: 32rem;
+    padding: 2rem;
+    background: #fff;
+    border-radius: var(--rayon);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 1.5rem;
+}
+
+h2 {
+    font-size: 1.15rem;
+}
+
+.entete {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.entete form {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.formulaire label {
+    font-weight: 600;
+}
+
+.formulaire input {
+    padding: 0.55rem 0.7rem;
+    margin-bottom: 0.6rem;
+    font: inherit;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--rayon);
+}
+
+.formulaire input:focus {
+    outline: 2px solid var(--couleur-principale);
+    outline-offset: 1px;
+}
+
+button {
+    padding: 0.6rem 1rem;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: var(--couleur-principale);
+    border: none;
+    border-radius: var(--rayon);
+    cursor: pointer;
+}
+
+button:hover,
+button:focus-visible {
+    background: var(--couleur-principale-foncee);
+}
+
+button.secondaire {
+    padding: 0.35rem 0.7rem;
+    color: var(--couleur-principale);
+    background: transparent;
+    border: 1px solid var(--couleur-principale);
+}
+
+button.secondaire:hover,
+button.secondaire:focus-visible {
+    color: #fff;
+    background: var(--couleur-principale);
+}
+
+.alerte {
+    padding: 0.7rem 1rem;
+    border-radius: var(--rayon);
+}
+
+.alerte-erreur {
+    color: #842029;
+    background: #f8d7da;
+    border: 1px solid #f5c2c7;
+}
+
+.alerte-succes {
+    color: #0f5132;
+    background: #d1e7dd;
+    border: 1px solid #badbcc;
+}
+
+table {
+    width: 100%;
+    margin-top: 1.5rem;
+    border-collapse: collapse;
+}
+
+caption {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+th,
+td {
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.prix {
+    text-align: right;
+}
+
+.lien-retour {
+    margin-top: 1.5rem;
+    margin-bottom: 0;
+}
+
+a {
+    color: var(--couleur-principale);
+}

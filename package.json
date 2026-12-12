@@ -9,14 +9,18 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "db:init": "node db/init.js",
+    "admin:create": "node db/creer-admin.js",
     "build": "npm --prefix frontend ci && npm --prefix frontend run build"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-pg-simple": "^10.0.0",
     "dotenv": "^16.4.5",
     "express": "^5.1.0",
+    "express-session": "^1.19.0",
     "pg": "^8.13.1"
   }
 }
