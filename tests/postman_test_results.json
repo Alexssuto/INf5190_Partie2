@@ -1,0 +1,363 @@
+{
+	"id": "7fb405ca-ba18-480b-ba8d-3534cbcb493c",
+	"name": "INF5190 - Pizzeria API & Auth Tests",
+	"timestamp": "2026-12-11T04:07:50.332Z",
+	"collection_id": "60828515-a975770b-2432-4ad5-ba7f-5af2702abf5a",
+	"folder_id": 0,
+	"environment_id": "0",
+	"totalPass": 11,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2026-12-11T04:07:48.338Z",
+	"totalFail": 0,
+	"results": [
+		{
+			"id": "23afed56-b6d9-4ad8-a0ff-5b3da4f91cbd",
+			"name": "GET /api/gestion sans auth (redirige vers /api/login)",
+			"url": "http://localhost:3000/api/gestion",
+			"time": 5,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Redirigé vers la page de connexion": true
+			},
+			"testPassFailCounts": {
+				"Redirigé vers la page de connexion": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				5
+			],
+			"allTests": [
+				{
+					"Redirigé vers la page de connexion": true
+				}
+			]
+		},
+		{
+			"id": "1582b195-561c-43b8-8b84-7beb3e3be3da",
+			"name": "POST /api/garnitures/viandes sans auth -> 401",
+			"url": "http://localhost:3000/api/garnitures/viandes",
+			"time": 3,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"Statut 401 Unauthorized": true
+			},
+			"testPassFailCounts": {
+				"Statut 401 Unauthorized": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"Statut 401 Unauthorized": true
+				}
+			]
+		},
+		{
+			"id": "1e78e14c-1ee1-4b1b-8b83-7af80f239332",
+			"name": "POST /api/login identifiants invalides -> 401",
+			"url": "http://localhost:3000/api/login",
+			"time": 179,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"Statut 401 avec message erreur": true
+			},
+			"testPassFailCounts": {
+				"Statut 401 avec message erreur": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				179
+			],
+			"allTests": [
+				{
+					"Statut 401 avec message erreur": true
+				}
+			]
+		},
+		{
+			"id": "1989a85a-ee44-43ea-b753-403de82f68c8",
+			"name": "POST /api/login identifiants valides -> /api/gestion",
+			"url": "http://localhost:3000/api/login",
+			"time": 13,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Connexion réussie et accès à /api/gestion": true
+			},
+			"testPassFailCounts": {
+				"Connexion réussie et accès à /api/gestion": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				13
+			],
+			"allTests": [
+				{
+					"Connexion réussie et accès à /api/gestion": true
+				}
+			]
+		},
+		{
+			"id": "9a143894-029d-4b74-93dc-c08594038f7b",
+			"name": "GET /api/garnitures/viandes",
+			"url": "http://localhost:3000/api/garnitures/viandes",
+			"time": 8,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Statut 200 et tableau retourné": true
+			},
+			"testPassFailCounts": {
+				"Statut 200 et tableau retourné": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				8
+			],
+			"allTests": [
+				{
+					"Statut 200 et tableau retourné": true
+				}
+			]
+		},
+		{
+			"id": "bf446ce8-e0a1-4945-b5bb-ed308f64175f",
+			"name": "POST /api/garnitures/viandes (authentifié) -> 201",
+			"url": "http://localhost:3000/api/garnitures/viandes",
+			"time": 7,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Viande ajoutée (201)": true
+			},
+			"testPassFailCounts": {
+				"Viande ajoutée (201)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				7
+			],
+			"allTests": [
+				{
+					"Viande ajoutée (201)": true
+				}
+			]
+		},
+		{
+			"id": "a19c7693-6564-4ffc-9ec6-c410c2166262",
+			"name": "DELETE /api/garnitures/viandes/:id -> 204",
+			"url": "http://localhost:3000/api/garnitures/viandes/12",
+			"time": 6,
+			"responseCode": {
+				"code": 204,
+				"name": "No Content"
+			},
+			"tests": {
+				"Viande supprimée (204)": true
+			},
+			"testPassFailCounts": {
+				"Viande supprimée (204)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				6
+			],
+			"allTests": [
+				{
+					"Viande supprimée (204)": true
+				}
+			]
+		},
+		{
+			"id": "fba13b6b-f8d4-465c-8d50-0339e6260b98",
+			"name": "POST /api/garnitures/legumes (authentifié) -> 201",
+			"url": "http://localhost:3000/api/garnitures/legumes",
+			"time": 5,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Légume ajouté (201)": true
+			},
+			"testPassFailCounts": {
+				"Légume ajouté (201)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				5
+			],
+			"allTests": [
+				{
+					"Légume ajouté (201)": true
+				}
+			]
+		},
+		{
+			"id": "c816a6d9-871d-4da9-aebd-df16eeda8cd4",
+			"name": "DELETE /api/garnitures/legumes/:id -> 204",
+			"url": "http://localhost:3000/api/garnitures/legumes/13",
+			"time": 7,
+			"responseCode": {
+				"code": 204,
+				"name": "No Content"
+			},
+			"tests": {
+				"Légume supprimé (204)": true
+			},
+			"testPassFailCounts": {
+				"Légume supprimé (204)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				7
+			],
+			"allTests": [
+				{
+					"Légume supprimé (204)": true
+				}
+			]
+		},
+		{
+			"id": "808a2700-636c-48d3-b9ef-988f5b653655",
+			"name": "POST /api/commandes -> 201",
+			"url": "http://localhost:3000/api/commandes",
+			"time": 166,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Commande créée (201)": true
+			},
+			"testPassFailCounts": {
+				"Commande créée (201)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				166
+			],
+			"allTests": [
+				{
+					"Commande créée (201)": true
+				}
+			]
+		},
+		{
+			"id": "8643f7ba-6323-4fa5-b44a-8252a4b29da9",
+			"name": "GET /api/commandes -> 200",
+			"url": "http://localhost:3000/api/commandes",
+			"time": 10,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Liste des commandes retournée (200)": true
+			},
+			"testPassFailCounts": {
+				"Liste des commandes retournée (200)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				10
+			],
+			"allTests": [
+				{
+					"Liste des commandes retournée (200)": true
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 409,
+	"collection": {
+		"requests": [
+			{
+				"id": "23afed56-b6d9-4ad8-a0ff-5b3da4f91cbd",
+				"method": "GET"
+			},
+			{
+				"id": "1582b195-561c-43b8-8b84-7beb3e3be3da",
+				"method": "POST"
+			},
+			{
+				"id": "1e78e14c-1ee1-4b1b-8b83-7af80f239332",
+				"method": "POST"
+			},
+			{
+				"id": "1989a85a-ee44-43ea-b753-403de82f68c8",
+				"method": "POST"
+			},
+			{
+				"id": "9a143894-029d-4b74-93dc-c08594038f7b",
+				"method": "GET"
+			},
+			{
+				"id": "bf446ce8-e0a1-4945-b5bb-ed308f64175f",
+				"method": "POST"
+			},
+			{
+				"id": "a19c7693-6564-4ffc-9ec6-c410c2166262",
+				"method": "DELETE"
+			},
+			{
+				"id": "fba13b6b-f8d4-465c-8d50-0339e6260b98",
+				"method": "POST"
+			},
+			{
+				"id": "c816a6d9-871d-4da9-aebd-df16eeda8cd4",
+				"method": "DELETE"
+			},
+			{
+				"id": "808a2700-636c-48d3-b9ef-988f5b653655",
+				"method": "POST"
+			},
+			{
+				"id": "8643f7ba-6323-4fa5-b44a-8252a4b29da9",
+				"method": "GET"
+			}
+		]
+	}
+}
