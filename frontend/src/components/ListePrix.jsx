@@ -1,14 +1,27 @@
-function ListePrix(){
-    return (<section className="listePrix">
-           <h2>Menu</h2>
+function ListePrix({ formats, viandes, legumes }) {
+  return (
+    <section className="listePrix">
+      <h2>Menu</h2>
 
-      <p>Petite pizza ........ 8.00$</p>
-      <p>Moyenne pizza ....... 12.00$</p>
-      <p>Grande pizza ........ 15.00$</p>
-      <p>Garniture viande .... 3.00$</p>
-      <p>Garniture légumes ... 1.00$</p>
+      {formats.map((format) => (
+        <p key={format.id}>
+          {format.nom} pizza ........ {format.prix.toFixed(2)}$
+        </p>
+      ))}
+
+      {viandes.map((viande) => (
+        <p key={viande.id}>
+          Garniture {viande.nom} .... {viande.prix.toFixed(2)}$
+        </p>
+      ))}
+
+      {legumes.map((legume) => (
+        <p key={legume.id}>
+          Garniture {legume.nom} .... {legume.prix.toFixed(2)}$
+        </p>
+      ))}
     </section>
-        );
+  );
 }
 
 export default ListePrix;

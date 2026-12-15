@@ -1,29 +1,49 @@
 import { useState } from "react";
 
-function Pizza({ ajouterCommande }) {
-  const [viande, setViande] = useState("");
-  const [legumes, setLegumes] = useState([]);
-  const [format, setFormat] = useState("");
+function Pizza({ formats, viandes, legumes, actualiserCommandes }) {
+  // On garde l'ID de chaque choix (c'est ce que le serveur attend)
+  const [viandeId, setViandeId] = useState(null);
+  const [legumeIds, setLegumeIds] = useState([]);
+  const [formatId, setFormatId] = useState(null);
+  const [message, setMessage] = useState("");
 
-  const changerLegume = (legume) => {
-    if (legumes.includes(legume)) {
-      setLegumes(legumes.filter((item) => item !== legume));
+  const changerLegume = (id) => {
+    if (legumeIds.includes(id)) {
+      setLegumeIds(legumeIds.filter((item) => item !== id));
     } else {
-      setLegumes([...legumes, legume]);
+      setLegumeIds([...legumeIds, id]);
     }
   };
 
-  const commander = () => {
-  const nouvelleCommande = {
-    id: Date.now(),
-    date: new Date().toLocaleString("fr-CA"),
-    viande: viande,
-    legumes: legumes,
-    format: format,
-  };
+  const commander = async () => {
+    if (formatId === null) {
+      setMessage("Veuillez choisir un format.");
+      return;
+    }
 
-  ajouterCommande(nouvelleCommande);
-};
+    try {
+      const response = await fetch("/api/commandes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ formatId, viandeId, legumeIds }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Erreur lors de l'envoi de la commande");
+      }
+
+      // La commande est enregistrée : on recharge la liste depuis le serveur
+      await actualiserCommandes();
+
+      // On remet le formulaire à zéro
+      setViandeId(null);
+      setLegumeIds([]);
+      setFormatId(null);
+      setMessage("");
+    } catch (e) {
+      setMessage(e.message);
+    }
+  };
 
   return (
     <section className="pizza">
@@ -31,128 +51,52 @@ function Pizza({ ajouterCommande }) {
 
       <div className="garnitures">
         <div>
-          <label>
-            <input
-              type="radio"
-              name="viande"
-              value="Pepperoni"
-              checked={viande === "Pepperoni"}
-              onChange={(e) => setViande(e.target.value)}
-            />
-            Pepperoni
-          </label>
-
-          <label>
-            <input
-              type="radio"
-              name="viande"
-              value="Poulet"
-              checked={viande === "Poulet"}
-              onChange={(e) => setViande(e.target.value)}
-            />
-            Poulet
-          </label>
-
-          <label>
-            <input
-              type="radio"
-              name="viande"
-              value="Viande"
-              checked={viande === "Viande"}
-              onChange={(e) => setViande(e.target.value)}
-            />
-            Viande
-          </label>
-
-          <label>
-            <input
-              type="radio"
-              name="viande"
-              value="Crevette"
-              checked={viande === "Crevette"}
-              onChange={(e) => setViande(e.target.value)}
-            />
-            Crevette
-          </label>
+          {viandes.map((viande) => (
+            <label key={viande.id}>
+              <input
+                type="radio"
+                name="viande"
+                checked={viandeId === viande.id}
+                onChange={() => setViandeId(viande.id)}
+              />
+              {viande.nom}
+            </label>
+          ))}
         </div>
 
         <div>
-          <label>
-            <input
-              type="checkbox"
-              checked={legumes.includes("Oignon")}
-              onChange={() => changerLegume("Oignon")}
-            />
-            Oignon
-          </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={legumes.includes("Poivron")}
-              onChange={() => changerLegume("Poivron")}
-            />
-            Poivron
-          </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={legumes.includes("Olives")}
-              onChange={() => changerLegume("Olives")}
-            />
-            Olives
-          </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={legumes.includes("Champignon")}
-              onChange={() => changerLegume("Champignon")}
-            />
-            Champignon
-          </label>
+          {legumes.map((legume) => (
+            <label key={legume.id}>
+              <input
+                type="checkbox"
+                checked={legumeIds.includes(legume.id)}
+                onChange={() => changerLegume(legume.id)}
+              />
+              {legume.nom}
+            </label>
+          ))}
         </div>
       </div>
 
       <h2>Format</h2>
 
       <div className="formats">
-        <label>
-          <input
-            type="radio"
-            name="format"
-            value="Petite"
-            checked={format === "Petite"}
-            onChange={(e) => setFormat(e.target.value)}
-          />
-          Petite
-        </label>
-
-        <label>
-          <input
-            type="radio"
-            name="format"
-            value="Moyenne"
-            checked={format === "Moyenne"}
-            onChange={(e) => setFormat(e.target.value)}
-          />
-          Moyenne
-        </label>
-
-        <label>
-          <input
-            type="radio"
-            name="format"
-            value="Grande"
-            checked={format === "Grande"}
-            onChange={(e) => setFormat(e.target.value)}
-          />
-          Grande
-        </label>
+        {formats.map((format) => (
+          <label key={format.id}>
+            <input
+              type="radio"
+              name="format"
+              checked={formatId === format.id}
+              onChange={() => setFormatId(format.id)}
+            />
+            {format.nom}
+          </label>
+        ))}
       </div>
 
       <button onClick={commander}>Commander</button>
+
+      {message && <p>{message}</p>}
     </section>
   );
 }
