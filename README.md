@@ -225,9 +225,9 @@ await agent.post('/api/login').type('form')
     .expect(303).expect('Location', '/api/gestion');
 await agent.get('/api/gestion').expect(200);
 ```
-# Tests des interactions Frontend / Backend / PostgreSQL (Section 6.3)
+## Tests des interactions Frontend / Backend / PostgreSQL (Section 6.3)
 
-## Scénario 1 : Création et persistance d'une commande depuis l'interface React
+### Scénario 1 : Création et persistance d'une commande depuis l'interface React
 1. **Action :** Sur la page principale (`http://localhost:3000/`), sélection du format **Moyenne** (12,00 $), de la viande **Pepperoni** (3,00 $) et des légumes **Oignon** (1,00 $) et **Olives** (1,00 $), puis clic sur **Commander**.
 2. **Résultat attendu :**
    - Une requête `POST /api/commandes` est envoyée au serveur Express avec `{ formatId: 2, viandeId: 1, legumeIds: [5, 7] }`.
@@ -237,7 +237,7 @@ await agent.get('/api/gestion').expect(200);
    - Affichage frontend : `captures/01-commande-frontend.png`
    - Données persistées dans PostgreSQL : `captures/02-commande-postgres.png`
 
-## Scénario 2 : Ajout d'une garniture par l'administrateur et mise à jour dynamique du menu
+### Scénario 2 : Ajout d'une garniture par l'administrateur et mise à jour dynamique du menu
 1. **Action :** Connexion via `/api/login`, puis ajout du légume **Ananas** au prix de **1.50 $** via le formulaire protégé `/api/gestion`.
 2. **Résultat attendu :**
    - Le serveur enregistre la ligne dans la table `garnitures` (`type = 'legume'`).
@@ -245,5 +245,24 @@ await agent.get('/api/gestion').expect(200);
 3. **Preuve :**
    - Menu mis à jour : `captures/03-gestion-et-menu.png`
 
-## Vérification automatisée associée (`tests/api.test.js`)
+### Vérification automatisée associée (`tests/api.test.js`)
 Les mêmes flux sont également validés automatiquement par la suite `6.3 – Persistance PostgreSQL et cohérence des données` dans `tests/api.test.js` (`npm test`), qui interroge directement PostgreSQL après les appels HTTP.
+
+## Déploiement en production (Section 7)
+
+### URL publique de l'application
+- **Application en ligne :** `https://inf5190-pizzeria.onrender.com` *(vérifier que l'URL correspond exactement à celle affichée sur Render)*
+- **Interface d'administration :** `https://inf5190-pizzeria.onrender.com/api/login`
+
+> **Note :** L'application étant hébergée sur une instance gratuite Render, le service se met en veille après 15 minutes d'inactivité ; la première requête après une pause peut prendre environ 50 secondes pour démarrer le serveur.
+
+### Plateforme d'hébergement
+L'ensemble de l'application (frontend, backend et base de données) est hébergé sur **Render** (région Oregon) :
+- **Service Web (Node.js) :** Héberge le serveur Express 5 qui sert à la fois les fichiers statiques compilés de l'interface React (`frontend/dist`) sur `/` et les routes de l'API REST ainsi que les pages d'administration (`/api/...`).
+- **Base de données (PostgreSQL) :** Instance PostgreSQL managée sur Render, reliée au service web via la variable d'environnement `DATABASE_URL` avec connexion sécurisée (`DB_SSL=true`).
+
+### Architecture de déploiement
+1. **Build :** Lors du déploiement sur Render, la commande `npm install && npm --prefix frontend install --include=dev && npm --prefix frontend run build` installe les dépendances du backend et du frontend (incluant Vite), puis compile l'interface React dans `frontend/dist`.
+2. **Initialisation :** Le schéma PostgreSQL (`npm run db:init`) et le compte administrateur (`npm run admin:create`) ont été initialisés sur l'instance PostgreSQL de production.
+3. **Exécution :** Le serveur démarre avec `npm start` (`node server.js`). En production (`NODE_ENV=production`), Express active `trust proxy` afin de supporter le proxy inverse HTTPS de Render et sécuriser les cookies de session (`pizzeria.sid` avec `secure: true` et `httpOnly: true`).
+4. **Persistance :** Les formats, garnitures, commandes, comptes administrateurs et sessions utilisateurs (`connect-pg-simple`) sont tous stockés de manière persistante dans la base de données PostgreSQL de Render.
