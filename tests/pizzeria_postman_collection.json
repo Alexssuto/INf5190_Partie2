@@ -120,8 +120,30 @@
       ]
     },
     {
-      "name": "3. APIs REST (Garnitures & Commandes)",
+      "name": "3. APIs REST (Formats, Garnitures & Commandes)",
       "item": [
+        {
+          "name": "GET /api/formats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut 200 et 3 formats retournés', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('array').with.lengthOf(3);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/formats"
+          }
+        },
         {
           "name": "GET /api/garnitures/viandes",
           "event": [
