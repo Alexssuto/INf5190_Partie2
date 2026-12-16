@@ -225,3 +225,25 @@ await agent.post('/api/login').type('form')
     .expect(303).expect('Location', '/api/gestion');
 await agent.get('/api/gestion').expect(200);
 ```
+# Tests des interactions Frontend / Backend / PostgreSQL (Section 6.3)
+
+## Scénario 1 : Création et persistance d'une commande depuis l'interface React
+1. **Action :** Sur la page principale (`http://localhost:3000/`), sélection du format **Moyenne** (12,00 $), de la viande **Pepperoni** (3,00 $) et des légumes **Oignon** (1,00 $) et **Olives** (1,00 $), puis clic sur **Commander**.
+2. **Résultat attendu :**
+   - Une requête `POST /api/commandes` est envoyée au serveur Express avec `{ formatId: 2, viandeId: 1, legumeIds: [5, 7] }`.
+   - Le serveur calcule le total (`17.00$`) à partir des tarifs en base de données et insère la commande dans `commandes` et `commande_legumes`.
+   - La commande apparaît immédiatement dans la section **Commandes** du frontend et reste affichée après un rechargement complet de la page (`F5`).
+3. **Preuves :**
+   - Affichage frontend : `captures/01-commande-frontend.png`
+   - Données persistées dans PostgreSQL : `captures/02-commande-postgres.png`
+
+## Scénario 2 : Ajout d'une garniture par l'administrateur et mise à jour dynamique du menu
+1. **Action :** Connexion via `/api/login`, puis ajout du légume **Ananas** au prix de **1.50 $** via le formulaire protégé `/api/gestion`.
+2. **Résultat attendu :**
+   - Le serveur enregistre la ligne dans la table `garnitures` (`type = 'legume'`).
+   - En retournant sur la SPA (`/`), l'appel `GET /api/garnitures/legumes` retourne la liste mise à jour et le composant `ListePrix` affiche dynamiquement `Garniture Ananas .... 1.50$`.
+3. **Preuve :**
+   - Menu mis à jour : `captures/03-gestion-et-menu.png`
+
+## Vérification automatisée associée (`tests/api.test.js`)
+Les mêmes flux sont également validés automatiquement par la suite `6.3 – Persistance PostgreSQL et cohérence des données` dans `tests/api.test.js` (`npm test`), qui interroge directement PostgreSQL après les appels HTTP.
